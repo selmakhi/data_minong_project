@@ -1,0 +1,35 @@
+CREATE DATABASE IF NOT EXISTS veille_auto
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE veille_auto;
+
+-- Table courante : 1 ligne par annonce, mise à jour si le prix change
+CREATE TABLE IF NOT EXISTS vehicules (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    url_hash CHAR(64) NOT NULL,
+    annonce_url TEXT NOT NULL,
+    marque VARCHAR(100) NOT NULL,
+    modele VARCHAR(150) NOT NULL,
+    annee INT NULL,
+    kilometrage_km INT NULL,
+    prix_texte VARCHAR(100) NOT NULL,
+    prix_millions_da DECIMAL(10, 2) NOT NULL,
+    date_premiere_vue DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_maj DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_url_hash (url_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table historique : garde trace de chaque création et variation de prix
+CREATE TABLE IF NOT EXISTS historique_prix (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    vehicule_id BIGINT UNSIGNED NOT NULL,
+    ancien_prix_millions_da DECIMAL(10, 2) NULL,
+    nouveau_prix_millions_da DECIMAL(10, 2) NOT NULL,
+    variation_millions_da DECIMAL(10, 2) NULL,
+    type_changement ENUM('CREATION', 'HAUSSE', 'BAISSE') NOT NULL,
+    date_detection DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_hist_vehicule FOREIGN KEY (vehicule_id)
+        REFERENCES vehicules(id) ON DELETE CASCADE,
+    INDEX idx_vehicule_date (vehicule_id, date_detection)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
