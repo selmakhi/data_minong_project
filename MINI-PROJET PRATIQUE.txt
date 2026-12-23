@@ -1,0 +1,230 @@
+MINI-PROJET PRATIQUE
+Conception et réalisation
+d’un Web Crawler et d’un Web Scraper
+Cas d’étude : collecte automatisée d’offres d’emploi en informatique
+
+Module
+Web Mining
+Durée indicative
+2 à 3 heures (ou plusieurs séances selon le niveau)
+Technologies
+Python 3, Requests, BeautifulSoup, CSV et JSON
+
+
+Sujet destiné aux étudiants – Énoncé et consignes de réalisation
+
+1. Contexte général
+Une entreprise spécialisée dans la veille technologique et économique souhaite développer un prototype capable de surveiller des offres d’emploi publiées sur le Web, en particulier dans le domaine informatique. Aujourd’hui, ses collaborateurs consultent manuellement plusieurs sites. Les informations sont dispersées et certaines annonces peuvent être oubliées.
+L’entreprise souhaite automatiser une partie de cette activité. Le système devra parcourir des pages Web à partir d’une ou plusieurs adresses initiales, découvrir des liens pertinents, visiter les pages autorisées, extraire les informations utiles des annonces puis enregistrer les résultats dans des fichiers structurés.
+Cette méthode présente plusieurs inconvénients :
+Elle nécessite beaucoup de temps.
+Les informations sont dispersées sur plusieurs sites.
+Certaines offres peuvent être oubliées.
+La comparaison des offres est difficile.
+Les données ne sont pas centralisées.
+Pour résoudre ces problèmes, l'entreprise souhaite mettre en place un système automatisé capable de parcourir des pages Web, de découvrir les annonces disponibles, d'extraire les informations pertinentes et de les enregistrer dans une base de données ou un fichier structuré.
+Les étudiants sont chargés de concevoir et de réaliser un prototype pédagogique de ce système. Le projet met en œuvre deux opérations complémentaires : le Web Crawling (découverte et parcours des pages) et le Web Scraping (extraction de données à partir des pages).
+2. Objectifs pédagogiques
+À la fin de ce mini-projet, l'étudiant devra être capable de :
+Comprendre le fonctionnement d'un Web Crawler.
+Identifier et définir les URL initiales (Seed URLs).
+Télécharger le contenu d'une page Web.
+Analyser la structure HTML d'une page.
+Extraire des informations à partir des balises HTML.
+Identifier et suivre les liens hypertextes.
+Éviter les visites répétées des mêmes pages.
+Structurer les données collectées au format JSON ou CSV.
+Comprendre les règles éthiques et les limites de la collecte automatique.
+
+
+3. Environnement technique
+Outil / bibliothèque
+Rôle
+Utilisation
+Python 3
+Langage de programmation
+Développer le crawler et le scraper
+Requests
+Requêtes HTTP
+Télécharger le contenu des pages
+BeautifulSoup
+Analyse HTML
+Parcourir le DOM et extraire les données
+CSV
+Format tabulaire
+Enregistrer les annonces
+JSON
+Format structure
+Stocker les données sous forme d’objets
+VS Code ou PyCharm
+Environnement de développement
+Écrire et exécuter le programme
+
+Installation des bibliothèques nécessaires :
+python -m pip install requests beautifulsoup4
+4. Description du travail à réaliser
+Partie 1 – Définition des Seed URLs et du périmètre
+L’étudiant choisit une page de départ (Seed URL) contenant des annonces d’emploi, ou utilise une page HTML locale fournie par l’enseignant. Le site réel doit autoriser l’accès automatisé aux pages concernées. L’étudiant précise le domaine étudié, le type d’annonces recherchées et les limites de son exploration.
+Indiquer la Seed URL retenue et justifier ce choix.
+Préciser les informations que l’on souhaite collecter.
+Définir le périmètre : domaine autorisé, types de pages et nombre maximal de pages.
+Distinguer les Seed URLs des URL découvertes au cours du crawling.
+Questions de réflexion :
+Qu’est-ce qu’une Seed URL ?
+Quelle différence existe-t-il entre une Seed URL et une URL découverte ?
+Partie 2 – Téléchargement du contenu HTML (Downloader)
+Développer un premier script qui envoie une requête HTTP vers la Seed URL, récupère la réponse du serveur et vérifie si le téléchargement a réussi.
+import requests
+
+url = "https://example.com"
+
+headers = {"User-Agent": "StudentResearchCrawler/1.0"}
+
+try:
+    response = requests.get(url, headers=headers, timeout=10)
+    print("Code HTTP :", response.status_code)
+
+    if response.status_code == 200:
+        html = response.text
+        print(html[:1000])  # Afficher un extrait du HTML
+    else:
+        print("La page n'a pas pu être récupérée.")
+except requests.RequestException as erreur:
+    print("Erreur de connexion :", erreur)
+Remarque : https://example.com est une adresse illustrative.. L’étudiant doit la remplacer par une page autorisée .
+Quel est le rôle de Requests ?
+Que signifie le code HTTP 200 ?
+Pourquoi faut-il prévoir un délai d’attente (timeout) et gérer les erreurs ?
+Quelle différence existe-t-il entre le code HTML téléchargé et les données recherchées ?
+Partie 3 – Analyse de la structure HTML (Parser)
+On considère l’extrait HTML simplifié suivant :
+<div class="offre">
+<h2>Développeur Web</h2>
+<p class="entreprise">Entreprise ABC</p>
+<p class="lieu">Alger</p>
+<p class="date">15/11/2026</p>
+<a href="/offres/125">Consulter</a>
+</div>
+Identifier les éléments HTML qui contiennent les informations recherchées.
+Information
+Balise
+Classe / attribut
+Intitulé du poste
+h2
+Aucun
+Entreprise
+p
+class="entreprise"
+Lieu
+p
+class="lieu"
+Date de publication
+p
+class="date"
+Lien de l’annonce
+a
+href
+
+Quel est le rôle de la balise div dans cet exemple ?
+Quelle différence existe-t-il entre une balise HTML et un attribut ?
+Pourquoi les classes CSS peuvent-elles faciliter l’identification des données ?
+Partie 4 – Réalisation du Web Scraper
+À partir du HTML téléchargé, utiliser BeautifulSoup pour localiser le bloc de l’annonce et extraire son titre, l’entreprise, le lieu, la date et le lien.
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+
+soup = BeautifulSoup(html, "html.parser")
+offre = soup.find("div", class_="offre")
+
+if offre:
+    titre_tag = offre.find("h2")
+    entreprise_tag = offre.find("p", class_="entreprise")
+    lieu_tag = offre.find("p", class_="lieu")
+    date_tag = offre.find("p", class_="date")
+    lien_tag = offre.find("a", href=True)
+
+    annonce = {
+        "titre": titre_tag.get_text(strip=True) if titre_tag else "",
+        "entreprise": entreprise_tag.get_text(strip=True) if entreprise_tag else "",
+        "lieu": lieu_tag.get_text(strip=True) if lieu_tag else "",
+        "date": date_tag.get_text(strip=True) if date_tag else "",
+        "url": urljoin(url, lien_tag["href"]) if lien_tag else ""
+    }
+    print(annonce)
+else:
+    print("Aucun bloc d'offre détecté.")
+Identifier le rôle de BeautifulSoup.
+Extraire les cinq informations de l’annonce.
+Adapter le code pour extraire plusieurs blocs div class="offre" d’une même page.
+Prévoir le cas où une information est absente afin d’éviter l’arrêt du programme.
+Partie 5 – Réalisation du Web Crawler
+Le programme doit maintenant parcourir plusieurs pages. Le crawler commence par la Seed URL, télécharge la page, extrait les liens, sélectionne les liens appartenant au périmètre défini, puis ajoute les nouvelles adresses dans une URL Frontier. Il visite ensuite les pages retenues jusqu’à ce qu’une condition d’arrêt soit atteinte.
+Contraintes minimales du prototype :
+Nombre maximal de pages à télécharger : 10.
+Profondeur maximale : 2 (la Seed URL est au niveau 0).
+Une URL ne doit être visitée qu’une seule fois.
+Attendre au moins 2 secondes entre deux requêtes adressées au même serveur.
+Ne suivre que les liens correspondant au périmètre choisi.
+Respecter robots.txt, les conditions d’utilisation et les éventuelles restrictions d’accès.
+Ne pas contourner les mécanismes d’authentification, les CAPTCHA ou les protections techniques.
+Travail demandé :
+Créer une structure URL Frontier contenant les adresses à visiter.
+Créer un ensemble visited_urls contenant les URL déjà visitées.
+Extraire les liens des balises <a href="...">.
+Convertir les liens relatifs en URL absolues.
+Filtrer les liens : même domaine et pages correspondant au sujet.
+Associer à chaque URL une profondeur de parcours.
+Arrêter le crawler lorsque la limite de pages ou la profondeur maximale est atteinte.
+Questions de compréhension :
+Quel est le rôle de l’URL Frontier ?
+Pourquoi conserver une liste ou un ensemble des URL déjà visitées ?
+Quelle différence existe-t-il entre profondeur de parcours et nombre de pages visitées ?
+Pourquoi faut-il limiter la fréquence des requêtes ?
+Partie 6 – Stockage des données
+Les annonces extraites doivent être conservées dans deux formats : CSV pour une consultation tabulaire et JSON pour une représentation structurée.
+import csv
+import json
+
+annonces = [
+    {
+        "titre": "Développeur Web",
+        "entreprise": "Entreprise ABC",
+        "lieu": "Alger",
+        "date": "15/11/2026",
+        "url": "https://example.com/offres/125"
+    }
+]
+
+# Enregistrement CSV
+with open("offres_emploi.csv", "w", newline="", encoding="utf-8-sig") as f:
+    champs = ["titre", "entreprise", "lieu", "date", "url"]
+    writer = csv.DictWriter(f, fieldnames=champs)
+    writer.writeheader()
+    writer.writerows(annonces)
+
+# Enregistrement JSON
+with open("offres_emploi.json", "w", encoding="utf-8") as f:
+    json.dump(annonces, f, ensure_ascii=False, indent=4)
+Enregistrer toutes les annonces collectées dans un fichier CSV.
+Enregistrer les mêmes annonces dans un fichier JSON.
+Comparer les deux formats et préciser dans quel contexte chacun est utile.
+Vérifier que les fichiers produits contiennent les données attendues.
+5. Résultat final attendu
+Le prototype final doit exécuter la chaîne de traitement suivante :
+1. Seed URL : Adresse initiale de collecte
+2. Downloader : Téléchargement de la page HTML
+3. Parser : Analyse de la structure HTML
+4. Link Extractor : Extraction et filtrage des liens
+5. URL Frontier / Scheduler : Organisation des pages à visiter
+6. Web Scraper : Extraction des informations des annonces
+7. Data Storage : Enregistrement dans les fichiers CSV et JSON
+6. Livrables à remettre
+Le code source Python, organisé et commenté.
+La Seed URL retenue ou le jeu de pages HTML local utilisé.
+Une courte description du site et du périmètre de collecte.
+Un schéma de l’architecture du crawler.
+Une capture d’écran montrant l’exécution du programme.
+Les fichiers de résultats offres_emploi.csv et offres_emploi.json.
+Un rapport synthétique présentant la démarche, les résultats, les difficultés et les limites.
+7. Règles d’éthique et de bonne pratique
+La collecte automatisée doit rester limitée, transparente et respectueuse des ressources des sites visités. Avant toute collecte réelle, l’étudiant doit consulter le fichier robots.txt et les conditions d’utilisation du site, vérifier les autorisations applicables et ne collecter que les données nécessaires au projet. Le fichier robots.txt exprime des consignes destinées aux robots, mais ne constitue pas à lui seul une autorisation juridique. Il faut également respecter le droit d’auteur, les règles relatives aux données personnelles et les restrictions d’accès. En cas de doute, utiliser un jeu de pages HTML local ou une source explicitement prévue pour les exercices.
